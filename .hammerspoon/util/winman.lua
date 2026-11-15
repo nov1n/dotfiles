@@ -2,7 +2,10 @@
 local M = {}
 
 -- Function to resize and center all windows with configurable padding (fast, no delays)
-function M.centerAllWindows(verticalPaddingPercent, horizontalPaddingPercent)
+function M.centerAllWindows(verticalPaddingPercent, horizontalPaddingPercent, paddingPx, bottomPaddingPx)
+  paddingPx = paddingPx or 0 -- Fixed padding in pixels, applied on all sides unless no external monitor
+  bottomPaddingPx = bottomPaddingPx or paddingPx -- Fixed bottom padding in pixels, overrides paddingPx
+
   -- Check if external monitor is connected
   local screens = hs.screen.allScreens()
   local hasExternalMonitor = false
@@ -39,6 +42,11 @@ function M.centerAllWindows(verticalPaddingPercent, horizontalPaddingPercent)
   if not hasExternalMonitor or isSmallExternalMonitor then
     verticalPaddingPercent = 0
     horizontalPaddingPercent = 0
+    -- Built-in screen only: true maximize, drop the fixed pixel padding too
+    if not hasExternalMonitor then
+      paddingPx = 0
+      bottomPaddingPx = 0
+    end
   else
     verticalPaddingPercent = verticalPaddingPercent or 5 -- Default 5% vertical padding
     horizontalPaddingPercent = horizontalPaddingPercent or 15 -- Default 15% horizontal padding
@@ -54,12 +62,13 @@ function M.centerAllWindows(verticalPaddingPercent, horizontalPaddingPercent)
       if winScreen then
         local winScreenFrame = winScreen:frame()
 
-        -- Calculate percentage-based padding
-        local verticalPadding = math.floor(winScreenFrame.h * verticalPaddingPercent / 100)
-        local horizontalPadding = math.floor(winScreenFrame.w * horizontalPaddingPercent / 100)
+        -- Calculate percentage-based padding plus fixed pixel padding
+        local verticalPadding = math.floor(winScreenFrame.h * verticalPaddingPercent / 100) + paddingPx
+        local horizontalPadding = math.floor(winScreenFrame.w * horizontalPaddingPercent / 100) + paddingPx
 
         local winTargetWidth = winScreenFrame.w - (horizontalPadding * 2)
-        local winTargetHeight = winScreenFrame.h - (verticalPadding * 2)
+        local bottomPadding = verticalPadding - paddingPx + bottomPaddingPx
+        local winTargetHeight = winScreenFrame.h - verticalPadding - bottomPadding
 
         -- Calculate position with padding
         local x = winScreenFrame.x + horizontalPadding

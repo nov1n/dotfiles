@@ -46,7 +46,7 @@ bind(hyper, "w", function() appman.switchToAndFromApp("net.whatsapp.WhatsApp") e
 
 -- Window management
 hs.window.animationDuration = 0
-bind(hyper, "0", function() winman.centerAllWindows(0, 10) end)
+bind(hyper, "0", function() winman.centerAllWindows(0, 10, 10, 40) end)
 bind(hyper, "return", winman.toggleFullScreen)
 bind(hyper, "\\", winman.splitScreenTwoWindows)
 bind(hyper, "-", winman.toggleMinimizeAllWindows)
