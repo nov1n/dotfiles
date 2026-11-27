@@ -191,3 +191,7 @@
 	allowedSignersFile = /Users/carosi/.ssh/allowed_signers
 [pull]
 	rebase = true
+
+# Machine-local overrides (not tracked). Keep last so it wins.
+[include]
+  path = ~/.gitconfig.local
